@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 using TMPro;
+using System.Collections.Generic;
 
 public class GameManager : MonoBehaviour
 {
@@ -136,8 +137,28 @@ public class GameManager : MonoBehaviour
     {
         while (lives > 0)
         {
+            var eligiblePotions = new List<PotionData>();
             RefreshUI();
-            PotionData potion = potions[UnityEngine.Random.Range(0, potions.Length)];
+            eligiblePotions.Clear();
+
+foreach (PotionData candidate in potions)
+{
+    if (candidate != null && candidate.unlockLevel <= level)
+    {
+        eligiblePotions.Add(candidate);
+    }
+}
+
+if (eligiblePotions.Count == 0)
+{
+    Debug.LogError("No potions available at level " + level + ".", this);
+    SetText(statusText, "No recipes available at this level.");
+    yield break;
+}
+
+PotionData potion = eligiblePotions[
+    UnityEngine.Random.Range(0, eligiblePotions.Count)
+];
             if (OnPotionStarted != null) OnPotionStarted(potion);
 
             // 1) Tarifi göster
