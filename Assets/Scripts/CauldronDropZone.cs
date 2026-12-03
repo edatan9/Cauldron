@@ -12,7 +12,7 @@ public class CauldronDropZone : MonoBehaviour
 
     public void Drop(string ingredient)
     {
-        if (Inventory.Instance != null && !Inventory.Instance.Take(ingredient)) return;
+        if (Inventory.Instance != null && Inventory.Instance.requireCollected && !Inventory.Instance.Take(ingredient)) return;
         cauldron.Add(ingredient);
     }
 }
