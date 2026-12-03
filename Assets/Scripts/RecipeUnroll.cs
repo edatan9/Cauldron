@@ -3,34 +3,42 @@ using UnityEngine;
 
 public class RecipeUnroll : MonoBehaviour
 {
-    public float duration = 0.7f;
+    public float duration = 0.9f;
+    public float dropHeight = 700f;
 
-    Vector3 baseScale;
+    RectTransform rt;
+    Vector2 basePos;
     bool saved;
 
     void OnEnable()
     {
-        if (!saved) { baseScale = transform.localScale; saved = true; }
+        rt = (RectTransform)transform;
+        if (!saved) { basePos = rt.anchoredPosition; saved = true; }
         StopAllCoroutines();
-        StartCoroutine(Open());
+        StartCoroutine(Drop());
     }
 
-    IEnumerator Open()
+    static float Bounce(float x)
     {
-        transform.localScale = new Vector3(baseScale.x * 0.92f, baseScale.y * 0.02f, baseScale.z);
+        const float n = 7.5625f, d = 2.75f;
+        if (x < 1f / d) return n * x * x;
+        if (x < 2f / d) { x -= 1.5f / d; return n * x * x + 0.75f; }
+        if (x < 2.5f / d) { x -= 2.25f / d; return n * x * x + 0.9375f; }
+        x -= 2.625f / d; return n * x * x + 0.984375f;
+    }
+
+    IEnumerator Drop()
+    {
+        transform.localScale = Vector3.one;
+        rt.anchoredPosition = basePos + new Vector2(0f, dropHeight);
         float t = 0f;
         while (t < duration)
         {
             t += Time.unscaledDeltaTime;
-            float k = Mathf.Clamp01(t / duration);
-            float c1 = 1.70158f, c3 = c1 + 1f;
-            float e = 1f + c3 * Mathf.Pow(k - 1f, 3f) + c1 * Mathf.Pow(k - 1f, 2f);
-            transform.localScale = new Vector3(
-                baseScale.x * Mathf.Lerp(0.92f, 1f, k),
-                baseScale.y * Mathf.Max(0.02f, e),
-                baseScale.z);
+            float e = Bounce(Mathf.Clamp01(t / duration));
+            rt.anchoredPosition = basePos + new Vector2(0f, dropHeight * (1f - e));
             yield return null;
         }
-        transform.localScale = baseScale;
+        rt.anchoredPosition = basePos;
     }
 }
