@@ -43,6 +43,11 @@ public static class ParchmentApplier
             t.outlineWidth = 0f;
         }
 
+        PrefabUtility.RecordPrefabInstancePropertyModifications(bg);
+        foreach (TMP_Text t in panel.GetComponentsInChildren<TMP_Text>(true))
+            PrefabUtility.RecordPrefabInstancePropertyModifications(t);
+        EditorUtility.SetDirty(panel.gameObject);
+
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
         Debug.Log("Tarif parsomen oldu.");
     }
