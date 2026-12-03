@@ -16,9 +16,9 @@ public static class ShelfBuilder
     };
 
     const int PerRow = 3;
-    const float SlotGap = 2.4f;
-    const float RowGap = 2.9f;
-    const float BottleHeight = 1.3f;
+    const float SlotGap = 1.55f;
+    const float RowGap = 2.25f;
+    const float BottleHeight = 0.85f;
 
     static Sprite LoadSprite(string path)
     {
@@ -81,8 +81,8 @@ public static class ShelfBuilder
             if (shr == null) shr = shelf.AddComponent<SpriteRenderer>();
             shr.sprite = shelfSprite;
             shr.sortingOrder = -1;
-            shelf.transform.localScale = Vector3.one;
-            shelf.transform.position = new Vector3(k.x - 4.7f, k.y - 1.4f + r * RowGap, 0f);
+            shelf.transform.localScale = new Vector3(0.8f, 0.8f, 1f);
+            shelf.transform.position = new Vector3(k.x - 6.0f, k.y - 0.5f + r * RowGap, 0f);
         }
 
         float gardenStep = Mathf.Min(2.8f, 14f / Mathf.Max(1, ids.Count));
@@ -111,13 +111,13 @@ public static class ShelfBuilder
             int row = i / PerRow, col2 = i % PerRow;
             string sn = row == 0 ? "Shelf" : "Shelf" + (row + 1);
             GameObject shelf = FindInScene(sn);
-            float shelfTop = shelf.transform.position.y + shelfSprite.bounds.extents.y;
+            float shelfTop = shelf.transform.position.y + shelfSprite.bounds.extents.y * shelf.transform.localScale.y;
             go.transform.localScale = Vector3.one;
             float s = BottleHeight / sprite.bounds.size.y;
             go.transform.localScale = new Vector3(s, s, 1f);
             Bounds b = sr.bounds;
             float y = shelfTop + b.extents.y + 0.02f - (b.center.y - go.transform.position.y);
-            float x = k.x - 4.7f + (col2 - 1) * SlotGap;
+            float x = k.x - 6.0f + (col2 - 1) * SlotGap;
             go.transform.position = new Vector3(x, y, go.transform.position.z);
             BoxCollider2D bc = go.GetComponent<BoxCollider2D>();
             if (bc != null) { bc.size = sprite.bounds.size; bc.offset = sprite.bounds.center; }
@@ -132,14 +132,7 @@ public static class ShelfBuilder
                 pick.GetComponent<IngredientPickup>().ingredient = id;
             }
             if (pick != null)
-            {
-                pick.GetComponent<SpriteRenderer>().sprite = sprite;
-                pick.transform.localScale = new Vector3(s * 0.8f, s * 0.8f, 1f);
                 pick.transform.position = new Vector3(gx, g.y + 2.2f, 0f);
-                BoxCollider2D pc = pick.GetComponent<BoxCollider2D>();
-                if (pc != null) Object.DestroyImmediate(pc);
-                pick.AddComponent<BoxCollider2D>();
-            }
 
             GameObject plot = FindInScene(id + "Plot");
             if (plot == null && plotTemplate != null)
