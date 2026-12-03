@@ -15,5 +15,5 @@ MonoBehaviour:
   ingredientId: Mushroom
   displayName: Mushroom
   icon: {fileID: 0}
-  seedPrice: 8
-  baseGrowthTimeSeconds: 15
+  seedPrice: 3
+  baseGrowthTimeSeconds: 6
