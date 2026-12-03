@@ -162,6 +162,12 @@ PotionData potion = eligiblePotions[
             if (OnPotionStarted != null) OnPotionStarted(potion);
 
             SetText(statusText, "Memorize the recipe!");
+            CanvasGroup recipeCanvasGroup = recipePanel != null
+    ? recipePanel.GetComponent<CanvasGroup>()
+    : null;
+
+if (recipeCanvasGroup != null)
+    recipeCanvasGroup.alpha = 1f;
 
 if (recipePanel != null &&
     recipePanel.TryGetComponent<RecipePanelPreview>(out var recipeView))
@@ -178,8 +184,11 @@ if (recipePanel != null)
     recipePanel.SetActive(true);
 
             float t = RecipeShowTime();
+            const float fadeSeconds = 0.35f;
             while (t > 0f)
             {
+                if (recipeCanvasGroup != null)
+    recipeCanvasGroup.alpha = Mathf.Clamp01(t / fadeSeconds);
                 ShowTime(t);
                 t -= Time.deltaTime;
                 yield return null;

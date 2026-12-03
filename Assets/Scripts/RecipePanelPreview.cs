@@ -12,6 +12,7 @@ public class RecipePanelPreview : MonoBehaviour
     [SerializeField] private Image potionIcon;
     [SerializeField] private float displaySeconds = 5f;
     [SerializeField] private bool previewOnStart = true;
+    [SerializeField] private IngredientData[] ingredientDefinitions;
 
     private IEnumerator Start()
     {
@@ -50,9 +51,26 @@ public class RecipePanelPreview : MonoBehaviour
         if (ingredients != null)
         {
             for (int i = 0; i < ingredients.Length; i++)
-                recipeText.AppendLine($"{i + 1}. {ingredients[i]}");
+                recipeText.AppendLine($"{i + 1}. {GetIngredientDisplayName(ingredients[i])}");
         }
 
         ingredientList.text = recipeText.ToString().TrimEnd();
     }
+    private string GetIngredientDisplayName(string ingredientId)
+{
+    if (ingredientDefinitions == null)
+        return ingredientId;
+
+    foreach (IngredientData ingredient in ingredientDefinitions)
+    {
+        if (ingredient != null &&
+            ingredient.ingredientId == ingredientId &&
+            !string.IsNullOrWhiteSpace(ingredient.displayName))
+        {
+            return ingredient.displayName;
+        }
+    }
+
+    return ingredientId;
+}
 }

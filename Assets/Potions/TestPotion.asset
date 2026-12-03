@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4543abd83ed424d0597ce872160c9493, type: 3}
   m_Name: TestPotion
   m_EditorClassIdentifier: Assembly-CSharp::PotionData
-  potionName: Test Potion
+  potionName: Moonlight Potion
   icon: {fileID: -6601691336363857274, guid: 9f237096579324136b05b47326175a2d, type: 3}
   recipe:
   - Mushroom

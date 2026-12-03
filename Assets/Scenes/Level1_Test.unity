@@ -723,6 +723,22 @@ PrefabInstance:
       propertyPath: previewOnStart
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3658536524934941143, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
+      propertyPath: ingredientDefinitions.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3658536524934941143, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
+      propertyPath: 'ingredientDefinitions.Array.data[0]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 042092d85c0844741bcd73caa83a288e, type: 2}
+    - target: {fileID: 3658536524934941143, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
+      propertyPath: 'ingredientDefinitions.Array.data[1]'
+      value: 
+      objectReference: {fileID: 11400000, guid: c13060d5e04ef47f8bfada6841a890a2, type: 2}
+    - target: {fileID: 3658536524934941143, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
+      propertyPath: 'ingredientDefinitions.Array.data[2]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 3cff5e24d75354e43b749499dd70771c, type: 2}
     - target: {fileID: 5041100397345412570, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -818,7 +834,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 9149868913582656289, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1193062155}
   m_SourcePrefab: {fileID: 100100000, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
 --- !u!224 &1193062147 stripped
 RectTransform:
@@ -841,6 +860,18 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 9149868913582656289, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
   m_PrefabInstance: {fileID: 1193062146}
   m_PrefabAsset: {fileID: 0}
+--- !u!225 &1193062155
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1193062149}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1196591679
 GameObject:
   m_ObjectHideFlags: 0
