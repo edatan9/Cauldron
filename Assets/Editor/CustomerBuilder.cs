@@ -32,7 +32,7 @@ public static class CustomerBuilder
         if (room == null) { Debug.LogWarning("CounterRoom yok."); return; }
 
         List<Sprite> variants = new List<Sprite>();
-        for (int i = 1; i <= 4; i++) { Sprite sp = Load("Customer" + i, true); if (sp != null) variants.Add(sp); }
+        for (int i = 1; i <= 5; i++) { Sprite sp = Load("Customer" + i, true); if (sp != null) variants.Add(sp); }
         Sprite bubble = Load("OrderBubble", false);
         Sprite heart = Load("Heart", false);
         Sprite angry = Load("AngryMark", false);
@@ -48,7 +48,7 @@ public static class CustomerBuilder
         go.transform.localPosition = new Vector3(-2.5f, 1.0f, 0f);
         go.transform.localScale = new Vector3(1.8f, 1.8f, 1f);
         SpriteRenderer sr = go.GetComponent<SpriteRenderer>();
-        sr.sprite = variants[0];
+        sr.sprite = variants[variants.Count - 1];
         sr.sortingOrder = 0;
 
         CustomerView view = go.GetComponent<CustomerView>();
