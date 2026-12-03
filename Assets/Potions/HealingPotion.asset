@@ -19,3 +19,4 @@ MonoBehaviour:
   - Frog
   baseBrewTime: 12
   unlockLevel: 1
+  sellPrice: 11

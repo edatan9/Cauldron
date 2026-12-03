@@ -15,3 +15,5 @@ MonoBehaviour:
   ingredientId: MoonDust
   displayName: Moon Dust
   icon: {fileID: 0}
+  seedPrice: 6
+  baseGrowthTimeSeconds: 12

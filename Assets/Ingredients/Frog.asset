@@ -15,3 +15,5 @@ MonoBehaviour:
   ingredientId: Frog
   displayName: Frog
   icon: {fileID: 0}
+  seedPrice: 4
+  baseGrowthTimeSeconds: 8

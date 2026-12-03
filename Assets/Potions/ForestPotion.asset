@@ -20,3 +20,4 @@ MonoBehaviour:
   - Mushroom
   baseBrewTime: 30
   unlockLevel: 3
+  sellPrice: 18
