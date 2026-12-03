@@ -21,6 +21,7 @@ public class CustomerView : MonoBehaviour
     GameManager gm;
     int lastVariant = -1;
     bool present;
+    WitchController witch;
 
     void Awake()
     {
@@ -33,6 +34,7 @@ public class CustomerView : MonoBehaviour
     void Start()
     {
         gm = GameManager.Instance;
+        witch = FindFirstObjectByType<WitchController>();
         if (gm == null) return;
         gm.OnPotionStarted += OnOrder;
         gm.OnPotionResult += OnResult;
@@ -43,6 +45,14 @@ public class CustomerView : MonoBehaviour
         if (gm == null) return;
         gm.OnPotionStarted -= OnOrder;
         gm.OnPotionResult -= OnResult;
+    }
+
+    void Update()
+    {
+        if (gm == null || witch == null || !present || !gm.AwaitingOrder) return;
+        if (Time.timeScale > 0f && Input.GetKeyDown(KeyCode.E) &&
+            Vector2.Distance(witch.transform.position, transform.position) < 4f)
+            gm.AcceptOrder();
     }
 
     void BuildBubble()

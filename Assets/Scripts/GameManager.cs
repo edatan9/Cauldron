@@ -16,6 +16,8 @@ public class GameManager : MonoBehaviour
     public event Action<float> OnTimeChanged;
     public event Action<bool> OnPotionResult;
     public event Action<PotionData> OnPotionStarted;
+    public bool AwaitingOrder { get; private set; }
+    public void AcceptOrder() { AwaitingOrder = false; }
     public event Action<int> OnGameOver;   // son puanı gönderir
 
     [Header("Sahne referansları")]
@@ -200,7 +202,12 @@ if (eligiblePotions.Count == 0)
 }
 
 PotionData potion = ChooseNextPotion(eligiblePotions);
+            if (recipePanel != null) recipePanel.SetActive(false);
+            AwaitingOrder = true;
+            SetText(timerText, "");
+            SetText(statusText, "Tezgahtaki müşteriye git, siparişi almak için E'ye bas");
             if (OnPotionStarted != null) OnPotionStarted(potion);
+            while (AwaitingOrder) yield return null;
 
             SetText(statusText, "Memorize the recipe!");
             CanvasGroup recipeCanvasGroup = recipePanel != null
