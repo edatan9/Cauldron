@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ForestPotion
   m_EditorClassIdentifier: Assembly-CSharp::PotionData
   potionName: ForestPotion
-  icon: {fileID: -6601691336363857274, guid: 9f237096579324136b05b47326175a2d, type: 3}
+  icon: {fileID: 21300000, guid: f58d95917c7d7af48bc6cd7cd7e4152b, type: 3}
   recipe:
   - Frog
   - MoonDust

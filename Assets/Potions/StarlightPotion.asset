@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: StarlightPotion
   m_EditorClassIdentifier: Assembly-CSharp::PotionData
   potionName: Starlight Potion
-  icon: {fileID: -6601691336363857274, guid: 9f237096579324136b05b47326175a2d, type: 3}
+  icon: {fileID: 21300000, guid: 4105decad0a67f3448d4e840bdc46d3e, type: 3}
   recipe:
   - MoonDust
   - Mushroom
