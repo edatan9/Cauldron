@@ -16,7 +16,7 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: f58d95917c7d7af48bc6cd7cd7e4152b, type: 3}
   recipe:
   - Frog
-  - MoonDust
+  - Glowmint
   - Mushroom
   baseBrewTime: 30
   unlockLevel: 3
