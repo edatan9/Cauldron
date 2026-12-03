@@ -17,7 +17,7 @@ public static class ParchmentApplier
         importer.textureType = TextureImporterType.Sprite;
         importer.spriteImportMode = SpriteImportMode.Single;
         importer.spritePixelsPerUnit = 16;
-        importer.spriteBorder = new Vector4(6, 6, 6, 6);
+        importer.spriteBorder = Vector4.zero;
         importer.filterMode = FilterMode.Point;
         importer.textureCompression = TextureImporterCompression.Uncompressed;
         importer.mipmapEnabled = false;
@@ -30,9 +30,11 @@ public static class ParchmentApplier
         Image bg = panel.GetComponent<Image>();
         if (bg == null) bg = panel.gameObject.AddComponent<Image>();
         bg.sprite = parchment;
-        bg.type = Image.Type.Sliced;
-        bg.pixelsPerUnitMultiplier = 3f;
+        bg.type = Image.Type.Simple;
+        bg.preserveAspect = false;
         bg.color = Color.white;
+
+        if (panel.GetComponent<RecipeUnroll>() == null) panel.gameObject.AddComponent<RecipeUnroll>();
 
         Color ink = new Color(0.27f, 0.15f, 0.06f);
         foreach (TMP_Text t in panel.GetComponentsInChildren<TMP_Text>(true))

@@ -3951,6 +3951,10 @@ PrefabInstance:
       propertyPath: m_fontColor.r
       value: 0.27
       objectReference: {fileID: 0}
+    - target: {fileID: 1675313444549356398, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279182917
+      objectReference: {fileID: 0}
     - target: {fileID: 3658536524934941143, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
       propertyPath: m_Enabled
       value: 1
@@ -3994,6 +3998,10 @@ PrefabInstance:
     - target: {fileID: 7403665014621010828, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
       propertyPath: m_fontColor.r
       value: 0.27
+      objectReference: {fileID: 0}
+    - target: {fileID: 7403665014621010828, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279182917
       objectReference: {fileID: 0}
     - target: {fileID: 8994025731651897001, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
       propertyPath: m_Pivot.x
@@ -4086,6 +4094,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 9149868913582656289, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1193062155}
+    - targetCorrespondingSourceObject: {fileID: 9149868913582656289, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1193062159}
   m_SourcePrefab: {fileID: 100100000, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
 --- !u!224 &1193062147 stripped
 RectTransform:
@@ -4120,6 +4131,19 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!114 &1193062159
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1193062149}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a514352dfa0d489fb058ac93d8d6108, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RecipeUnroll
+  duration: 0.7
 --- !u!1 &1196591679
 GameObject:
   m_ObjectHideFlags: 0
