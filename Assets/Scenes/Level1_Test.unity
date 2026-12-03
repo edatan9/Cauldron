@@ -687,6 +687,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 34b288810ba574409bcd30b48c71de18, type: 2}
   - {fileID: 11400000, guid: 95659f44f23ca43f5b7525c3f12dbdf1, type: 2}
   - {fileID: 11400000, guid: 508dab3a4078f4993970d89c42ba3451, type: 2}
+  - {fileID: 11400000, guid: fd8ab4f8ba278484e8a720231b7572dc, type: 2}
   cauldron: {fileID: 1280350771}
   recipePanel: {fileID: 1193062149}
   recipeText: {fileID: 1193062148}

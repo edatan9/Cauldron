@@ -46,6 +46,7 @@ public class GameManager : MonoBehaviour
     public int maxComboMultiplier = 5;
 
     int level = 1;
+    private readonly List<PotionData> recentPotions = new List<PotionData>();
     int madeInLevel;
     int lives;
     int score;
@@ -76,6 +77,7 @@ public class GameManager : MonoBehaviour
 
     void StartGame()
     {
+        recentPotions.Clear();
         level = 1;
         madeInLevel = 0;
         lives = startLives;
@@ -98,7 +100,48 @@ public class GameManager : MonoBehaviour
         }
         StartGame();
     }
+private PotionData ChooseNextPotion(List<PotionData> eligiblePotions)
+{
+    var avoidsThreeInARow = new List<PotionData>();
+    var avoidsThreeInFive = new List<PotionData>();
+    int historyCount = recentPotions.Count;
 
+    foreach (PotionData candidate in eligiblePotions)
+    {
+        bool wouldBeThirdInARow = historyCount >= 2 &&
+            recentPotions[historyCount - 1] == candidate &&
+            recentPotions[historyCount - 2] == candidate;
+
+        if (wouldBeThirdInARow)
+            continue;
+
+        avoidsThreeInARow.Add(candidate);
+
+        int recentCount = 0;
+        foreach (PotionData previous in recentPotions)
+        {
+            if (previous == candidate)
+                recentCount++;
+        }
+
+        if (recentCount < 2)
+            avoidsThreeInFive.Add(candidate);
+    }
+
+    List<PotionData> choices = avoidsThreeInFive;
+    if (choices.Count == 0)
+        choices = avoidsThreeInARow;
+    if (choices.Count == 0)
+        choices = eligiblePotions;
+
+    PotionData selected = choices[UnityEngine.Random.Range(0, choices.Count)];
+
+    recentPotions.Add(selected);
+    if (recentPotions.Count > 4)
+        recentPotions.RemoveAt(0);
+
+    return selected;
+}
     float RecipeShowTime()
     {
         return Mathf.Max(minRecipeShowTime, baseRecipeShowTime - (level - 1) * recipeShowDecreasePerLevel);
@@ -156,9 +199,7 @@ if (eligiblePotions.Count == 0)
     yield break;
 }
 
-PotionData potion = eligiblePotions[
-    UnityEngine.Random.Range(0, eligiblePotions.Count)
-];
+PotionData potion = ChooseNextPotion(eligiblePotions);
             if (OnPotionStarted != null) OnPotionStarted(potion);
 
             SetText(statusText, "Memorize the recipe!");
