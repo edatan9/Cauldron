@@ -58,8 +58,8 @@ public static class CounterRoomBuilder
 
         Vector3 kDoor = k + new Vector3(-halfW + 0.6f, -halfH + 2.2f, 0f);
         Vector3 cDoor = c + new Vector3(halfW - 0.6f, -halfH + 2.2f, 0f);
-        MakeDoor("DoorToCounter", kDoor, door, "< Tezgah", cDoor + new Vector3(-2.2f, 0f, 0f), c, counterArea);
-        MakeDoor("DoorBackToKitchen", cDoor, door, "Mutfak >", kDoor + new Vector3(2.2f, 0f, 0f), k, kitchenArea);
+        MakeDoor("DoorToCounter", kDoor, door, "Tezgah", cDoor + new Vector3(-2.2f, 0f, 0f), c, counterArea);
+        MakeDoor("DoorBackToKitchen", cDoor, door, "Ev", kDoor + new Vector3(2.2f, 0f, 0f), k, kitchenArea);
 
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
         Debug.Log("Tezgah odasi eklendi (mutfagin solunda).");

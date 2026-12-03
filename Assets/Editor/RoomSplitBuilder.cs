@@ -44,8 +44,8 @@ public static class RoomSplitBuilder
         Vector3 kDoorPos = k + new Vector3(halfW - 0.6f, -halfH + 2.2f, 0f);
         Vector3 gDoorPos = g + new Vector3(-halfW + 0.6f, -halfH + 2.2f, 0f);
 
-        MakeDoor("DoorToGarden", kDoorPos, white, "Bahce >", gDoorPos + new Vector3(2.2f, 0f, 0f), g, gardenArea);
-        MakeDoor("DoorToKitchen", gDoorPos, white, "< Mutfak", kDoorPos + new Vector3(-2.2f, 0f, 0f), k, kitchenArea);
+        MakeDoor("DoorToGarden", kDoorPos, white, "Bahçe", gDoorPos + new Vector3(2.2f, 0f, 0f), g, gardenArea);
+        MakeDoor("DoorToKitchen", gDoorPos, white, "Ev", kDoorPos + new Vector3(-2.2f, 0f, 0f), k, kitchenArea);
 
         WitchController witch = Object.FindFirstObjectByType<WitchController>();
         if (witch != null)

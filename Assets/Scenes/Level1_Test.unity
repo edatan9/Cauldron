@@ -408,7 +408,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: < Tezgah
+  m_text: Tezgah
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -966,7 +966,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Mutfak >
+  m_text: Ev
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2387,6 +2387,7 @@ MonoBehaviour:
   ingredient: MoonDust
   amount: 1
   respawnSeconds: 6
+  oneTime: 1
 --- !u!61 &600548030
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -3015,7 +3016,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Bahce >
+  m_text: "Bah\xE7e"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3798,6 +3799,7 @@ MonoBehaviour:
   ingredient: Mushroom
   amount: 1
   respawnSeconds: 6
+  oneTime: 1
 --- !u!61 &1107892378
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -4126,6 +4128,7 @@ MonoBehaviour:
   ingredient: CrystalRoot
   amount: 1
   respawnSeconds: 6
+  oneTime: 1
 --- !u!212 &1178869061
 SpriteRenderer:
   serializedVersion: 3
@@ -4442,6 +4445,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RecipeUnroll
   duration: 0.7
+  dropHeight: 700
 --- !u!114 &1193062160
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4847,6 +4851,7 @@ MonoBehaviour:
   ingredient: Frog
   amount: 1
   respawnSeconds: 6
+  oneTime: 1
 --- !u!61 &1238723931
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -6579,6 +6584,7 @@ MonoBehaviour:
   ingredient: Glowmint
   amount: 1
   respawnSeconds: 6
+  oneTime: 1
 --- !u!212 &1576332692
 SpriteRenderer:
   serializedVersion: 3
@@ -7088,6 +7094,11 @@ MonoBehaviour:
   - Glowmint
   - CrystalRoot
   starterSeedCount: 2
+  starterIngredients:
+  - Mushroom
+  - Frog
+  - MoonDust
+  starterIngredientCount: 3
 --- !u!4 &1699456476
 Transform:
   m_ObjectHideFlags: 0
@@ -7509,7 +7520,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: < Mutfak
+  m_text: Ev
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
