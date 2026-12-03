@@ -8,11 +8,21 @@ public class Inventory : MonoBehaviour
 
     public event Action Changed;
 
+    public bool requireCollected = true;
+    public string[] starterSeeds = { "Mushroom", "Frog", "MoonDust" };
+    public int starterSeedCount = 2;
+
     readonly Dictionary<string, int> items = new Dictionary<string, int>();
+
+    public static string SeedId(string ingredient)
+    {
+        return "Seed_" + ingredient;
+    }
 
     void Awake()
     {
         Instance = this;
+        foreach (string id in starterSeeds) items[SeedId(id)] = starterSeedCount;
     }
 
     void OnDestroy()
@@ -55,7 +65,7 @@ public class Inventory : MonoBehaviour
         foreach (KeyValuePair<string, int> pair in items)
         {
             y += 24f;
-            GUI.Label(new Rect(10f, y, 300f, 26f), pair.Key + ": " + pair.Value, style);
+            GUI.Label(new Rect(10f, y, 300f, 26f), pair.Key.Replace("Seed_", "Tohum ") + ": " + pair.Value, style);
         }
     }
 }

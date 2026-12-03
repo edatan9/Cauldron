@@ -4,6 +4,8 @@ using UnityEngine;
 public class WitchController : MonoBehaviour
 {
     public float speed = 5f;
+    public bool limit;
+    public Rect area;
 
     Rigidbody2D body;
     SpriteRenderer sprite;
@@ -27,5 +29,12 @@ public class WitchController : MonoBehaviour
     void FixedUpdate()
     {
         body.linearVelocity = Time.timeScale > 0f ? input * speed : Vector2.zero;
+        if (limit)
+        {
+            Vector2 p = body.position;
+            p.x = Mathf.Clamp(p.x, area.xMin, area.xMax);
+            p.y = Mathf.Clamp(p.y, area.yMin, area.yMax);
+            body.position = p;
+        }
     }
 }
