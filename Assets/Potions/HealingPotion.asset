@@ -18,4 +18,4 @@ MonoBehaviour:
   - Mushroom
   - Frog
   baseBrewTime: 12
-  unlockLevel: 4
+  unlockLevel: 1

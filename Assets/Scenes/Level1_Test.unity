@@ -717,6 +717,10 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3658536524934941143, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
       propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3658536524934941143, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
+      propertyPath: previewOnStart
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5041100397345412570, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
@@ -725,7 +729,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6094654229475989581, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8994025731651897001, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
       propertyPath: m_Pivot.x

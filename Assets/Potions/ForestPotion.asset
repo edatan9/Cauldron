@@ -19,4 +19,4 @@ MonoBehaviour:
   - MoonDust
   - Mushroom
   baseBrewTime: 30
-  unlockLevel: 2
+  unlockLevel: 4

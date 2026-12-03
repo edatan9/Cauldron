@@ -161,10 +161,21 @@ PotionData potion = eligiblePotions[
 ];
             if (OnPotionStarted != null) OnPotionStarted(potion);
 
-            // 1) Tarifi göster
-            SetText(statusText, "Tarifi ezberle!");
-            if (recipePanel != null) recipePanel.SetActive(true);
-            SetText(recipeText, potion.potionName + "\n" + string.Join(" > ", potion.recipe));
+            SetText(statusText, "Memorize the recipe!");
+
+if (recipePanel != null &&
+    recipePanel.TryGetComponent<RecipePanelPreview>(out var recipeView))
+{
+    recipeView.SetPotion(potion);
+}
+else
+{
+    SetText(recipeText, potion.potionName + "\n" +
+        string.Join(" > ", potion.recipe));
+}
+
+if (recipePanel != null)
+    recipePanel.SetActive(true);
 
             float t = RecipeShowTime();
             while (t > 0f)
