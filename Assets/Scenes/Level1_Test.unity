@@ -1409,7 +1409,7 @@ MonoBehaviour:
     x: -8.1888895
     y: -4.2
     width: 16.377779
-    height: 1.2999997
+    height: 2.2999997
 --- !u!50 &468396635
 Rigidbody2D:
   serializedVersion: 5
@@ -2123,7 +2123,7 @@ MonoBehaviour:
     x: -8.1888895
     y: -4.2
     width: 16.377779
-    height: 1.2999997
+    height: 2.2999997
 --- !u!61 &595628933
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -7595,7 +7595,7 @@ MonoBehaviour:
     x: -8.1888895
     y: -4.2
     width: 16.377779
-    height: 1.2999997
+    height: 2.2999997
 --- !u!61 &2141431905
 BoxCollider2D:
   m_ObjectHideFlags: 0

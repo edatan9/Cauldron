@@ -11,7 +11,7 @@ public static class KitchenWalkFixer
         Camera cam = Camera.main;
         float kx = cam != null ? cam.transform.position.x : 0f;
         if (kx > 15f) { Debug.LogWarning("Kamera mutfakta degil."); return; }
-        float yMax = cam.transform.position.y - 2.9f;
+        float yMax = cam.transform.position.y - 1.9f;
 
         WitchController w = Object.FindFirstObjectByType<WitchController>();
         if (w != null && Mathf.Abs(w.area.center.x - kx) < 15f) w.area = Trim(w.area, yMax);
