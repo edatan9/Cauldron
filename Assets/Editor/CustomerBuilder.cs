@@ -32,7 +32,7 @@ public static class CustomerBuilder
         if (room == null) { Debug.LogWarning("CounterRoom yok."); return; }
 
         List<Sprite> variants = new List<Sprite>();
-        for (int i = 1; i <= 5; i++) { Sprite sp = Load("Customer" + i, true); if (sp != null) variants.Add(sp); }
+        for (int i = 1; i <= 6; i++) { Sprite sp = Load("Customer" + i, true); if (sp != null) variants.Add(sp); }
         Sprite bubble = Load("OrderBubble", false);
         Sprite heart = Load("Heart", false);
         Sprite angry = Load("AngryMark", false);
