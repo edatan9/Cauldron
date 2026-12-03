@@ -3939,6 +3939,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1389528592}
     m_Modifications:
+    - target: {fileID: 1675313444549356398, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
+      propertyPath: m_fontColor.b
+      value: 0.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 1675313444549356398, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 1675313444549356398, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0.27
+      objectReference: {fileID: 0}
     - target: {fileID: 3658536524934941143, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
       propertyPath: m_Enabled
       value: 1
@@ -3970,6 +3982,18 @@ PrefabInstance:
     - target: {fileID: 6094654229475989581, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7403665014621010828, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
+      propertyPath: m_fontColor.b
+      value: 0.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 7403665014621010828, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 7403665014621010828, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0.27
       objectReference: {fileID: 0}
     - target: {fileID: 8994025731651897001, guid: 5ca32971e5c72485eba6364e5c42ad80, type: 3}
       propertyPath: m_Pivot.x
