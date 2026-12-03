@@ -1409,7 +1409,7 @@ MonoBehaviour:
     x: -8.1888895
     y: -4.2
     width: 16.377779
-    height: 7.2
+    height: 1.2999997
 --- !u!50 &468396635
 Rigidbody2D:
   serializedVersion: 5
@@ -2116,14 +2116,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c30b6db8eb5a412b9d548b9ebd5a896, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoomDoor
-  arrivePoint: {x: -6.088889, y: -2.8, z: 0}
+  arrivePoint: {x: -6.088889, y: -3.1000001, z: 0}
   cameraPosition: {x: 0, y: 0, z: 0}
   newArea:
     serializedVersion: 2
     x: -8.1888895
     y: -4.2
     width: 16.377779
-    height: 7.2
+    height: 1.2999997
 --- !u!61 &595628933
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -7588,14 +7588,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c30b6db8eb5a412b9d548b9ebd5a896, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoomDoor
-  arrivePoint: {x: 6.088889, y: -2.8, z: 0}
+  arrivePoint: {x: 6.088889, y: -3.1000001, z: 0}
   cameraPosition: {x: 0, y: 0, z: 0}
   newArea:
     serializedVersion: 2
     x: -8.1888895
     y: -4.2
     width: 16.377779
-    height: 7.2
+    height: 1.2999997
 --- !u!61 &2141431905
 BoxCollider2D:
   m_ObjectHideFlags: 0
