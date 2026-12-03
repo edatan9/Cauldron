@@ -7,6 +7,7 @@ public class IngredientPickup : MonoBehaviour
     public string ingredient;
     public int amount = 1;
     public float respawnSeconds = 6f;
+    public bool oneTime = true;
 
     SpriteRenderer sprite;
     Collider2D hit;
@@ -33,6 +34,7 @@ public class IngredientPickup : MonoBehaviour
         available = false;
         if (sprite != null) sprite.enabled = false;
         hit.enabled = false;
+        if (oneTime) yield break;
         yield return new WaitForSeconds(respawnSeconds);
         if (sprite != null) sprite.enabled = true;
         hit.enabled = true;

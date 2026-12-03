@@ -9,6 +9,11 @@ public class IngredientLabel : MonoBehaviour
     public float fontSize = 3f;
     public Color color = Color.white;
 
+    TextMeshPro tmp;
+    SpriteRenderer bottle;
+    string baseName;
+    bool showStock;
+
     void Start()
     {
         if (string.IsNullOrEmpty(label)) label = FindName();
@@ -37,7 +42,25 @@ public class IngredientLabel : MonoBehaviour
         text.outlineWidth = 0.25f;
         text.outlineColor = Color.black;
         text.sortingOrder = 30;
+        tmp = text;
+        baseName = text.text;
+        bottle = sr;
+        showStock = GetComponent<IngredientDrag>() != null && Inventory.Instance != null;
+        if (showStock) { Inventory.Instance.Changed += UpdateStock; UpdateStock(); }
         go.AddComponent<TextPlate>();
+    }
+
+    void OnDestroy()
+    {
+        if (showStock && Inventory.Instance != null) Inventory.Instance.Changed -= UpdateStock;
+    }
+
+    void UpdateStock()
+    {
+        if (tmp == null) return;
+        int n = Inventory.Instance.Count(label);
+        tmp.text = baseName + " x" + n;
+        if (bottle != null) bottle.color = n > 0 ? Color.white : new Color(0.35f, 0.35f, 0.35f, 0.8f);
     }
 
     string FindName()
