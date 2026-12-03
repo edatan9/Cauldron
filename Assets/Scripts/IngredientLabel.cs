@@ -23,7 +23,11 @@ public class IngredientLabel : MonoBehaviour
         float top = transform.position.y;
         SpriteRenderer sr = GetComponent<SpriteRenderer>();
         if (sr != null && sr.sprite != null) top = sr.bounds.max.y;
-        go.transform.position = new Vector3(transform.position.x, top + height, transform.position.z);
+        float lift = 0f;
+        foreach (IngredientLabel o in FindObjectsByType<IngredientLabel>(FindObjectsSortMode.None))
+            if (o != this && Mathf.Abs(o.transform.position.y - transform.position.y) < 0.4f && o.transform.position.x < transform.position.x && transform.position.x - o.transform.position.x < 2.2f)
+                lift = 0.5f - lift;
+        go.transform.position = new Vector3(transform.position.x, top + height + lift, transform.position.z);
 
         TextMeshPro text = go.AddComponent<TextMeshPro>();
         text.text = Regex.Replace(label, "(?<=[a-z])(?=[A-Z])", " ");
@@ -33,6 +37,7 @@ public class IngredientLabel : MonoBehaviour
         text.outlineWidth = 0.25f;
         text.outlineColor = Color.black;
         text.sortingOrder = 30;
+        go.AddComponent<TextPlate>();
     }
 
     string FindName()
