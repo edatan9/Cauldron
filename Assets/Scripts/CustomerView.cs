@@ -22,6 +22,8 @@ public class CustomerView : MonoBehaviour
     int lastVariant = -1;
     bool present;
     WitchController witch;
+    PotionData pending;
+    bool revealed;
 
     void Awake()
     {
@@ -49,7 +51,9 @@ public class CustomerView : MonoBehaviour
 
     void Update()
     {
-        if (gm == null || witch == null || !present || !gm.AwaitingOrder) return;
+        if (gm == null || witch == null || !present) return;
+        if (!revealed && pending != null && !gm.AwaitingOrder) Reveal();
+        if (!gm.AwaitingOrder) return;
         if (Time.timeScale > 0f && Input.GetKeyDown(KeyCode.E) &&
             Vector2.Distance(witch.transform.position, transform.position) < 4f)
             gm.AcceptOrder();
@@ -109,16 +113,26 @@ public class CustomerView : MonoBehaviour
         yield return Walk(start, home);
         present = true;
 
-        icon.sprite = potion.icon;
-        if (potion.icon != null)
+        pending = potion;
+        revealed = false;
+        icon.sprite = null;
+        nameText.text = "Siparişim var!";
+        PlaceBubble();
+        yield return Pop(bubble.transform, 0.3f);
+    }
+
+    void Reveal()
+    {
+        revealed = true;
+        icon.sprite = pending.icon;
+        if (pending.icon != null)
         {
-            float h = potion.icon.bounds.size.y;
+            float h = pending.icon.bounds.size.y;
             float s = 0.85f / Mathf.Max(0.01f, h);
             icon.transform.localScale = new Vector3(s, s, 1f);
         }
-        nameText.text = potion.potionName;
-        PlaceBubble();
-        yield return Pop(bubble.transform, 0.3f);
+        nameText.text = pending.potionName;
+        StartCoroutine(Pop(bubble.transform, 0.25f));
     }
 
     void PlaceBubble()
