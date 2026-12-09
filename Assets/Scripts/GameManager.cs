@@ -16,6 +16,8 @@ public class GameManager : MonoBehaviour
     public event Action<float> OnTimeChanged;
     public event Action<bool> OnPotionResult;
     public event Action<PotionData> OnPotionStarted;
+    public bool AwaitingOrder { get; private set; }
+    public void AcceptOrder() { AwaitingOrder = false; }
     public event Action<int> OnGameOver;   // son puanı gönderir
 
     [Header("Sahne referansları")]
@@ -200,7 +202,12 @@ if (eligiblePotions.Count == 0)
 }
 
 PotionData potion = ChooseNextPotion(eligiblePotions);
+            if (recipePanel != null) recipePanel.SetActive(false);
+            AwaitingOrder = true;
+            SetText(timerText, "");
+            SetText(statusText, "Tezgahtaki müşteriye git, siparişi almak için E'ye bas");
             if (OnPotionStarted != null) OnPotionStarted(potion);
+            while (AwaitingOrder) yield return null;
 
             SetText(statusText, "Memorize the recipe!");
             CanvasGroup recipeCanvasGroup = recipePanel != null
@@ -224,29 +231,33 @@ else
 if (recipePanel != null)
     recipePanel.SetActive(true);
 
-            float t = RecipeShowTime();
-            const float fadeSeconds = 0.35f;
-            while (t > 0f)
-            {
-                if (recipeCanvasGroup != null)
-    recipeCanvasGroup.alpha = Mathf.Clamp01(t / fadeSeconds);
-                ShowTime(t);
-                t -= Time.deltaTime;
-                yield return null;
-            }
-            if (recipePanel != null) recipePanel.SetActive(false);
-
-            // 2) İksiri yap
             SetText(statusText, potion.potionName + " yap!");
             bool? result = null;
             activeHandler = r => result = r;
             cauldron.Finished += activeHandler;
             cauldron.Begin(potion, BrewTime(potion));
+
+            float shown = 0f;
+            float showTime = RecipeShowTime();
+            const float fadeSeconds = 0.35f;
+            bool recipeHidden = false;
             while (result == null)
             {
+                shown += Time.deltaTime;
+                if (!recipeHidden)
+                {
+                    float left = showTime - shown;
+                    if (recipeCanvasGroup != null) recipeCanvasGroup.alpha = Mathf.Clamp01(left / fadeSeconds);
+                    if (left <= 0f)
+                    {
+                        recipeHidden = true;
+                        if (recipePanel != null) recipePanel.SetActive(false);
+                    }
+                }
                 ShowTime(cauldron.TimeLeft);
                 yield return null;
             }
+            if (recipePanel != null) recipePanel.SetActive(false);
             cauldron.Finished -= activeHandler;
             activeHandler = null;
 

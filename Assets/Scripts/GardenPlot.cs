@@ -90,7 +90,8 @@ public class GardenPlot : MonoBehaviour
         }
         else if (Current == State.Ready)
         {
-            inv.Add(ingredient, 1);
+            inv.Add(ingredient, 2);
+            inv.Add(Inventory.SeedId(ingredient), 1);
             Current = State.Empty;
             Refresh();
         }

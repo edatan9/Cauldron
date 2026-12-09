@@ -11,6 +11,8 @@ public class Inventory : MonoBehaviour
     public bool requireCollected = true;
     public string[] starterSeeds = { "Mushroom", "Frog", "MoonDust" };
     public int starterSeedCount = 2;
+    public string[] starterIngredients = { "Mushroom", "Frog", "MoonDust" };
+    public int starterIngredientCount = 3;
 
     readonly Dictionary<string, int> items = new Dictionary<string, int>();
 
@@ -23,6 +25,7 @@ public class Inventory : MonoBehaviour
     {
         Instance = this;
         foreach (string id in starterSeeds) items[SeedId(id)] = starterSeedCount;
+        foreach (string id in starterIngredients) items[id] = starterIngredientCount;
     }
 
     void OnDestroy()

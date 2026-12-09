@@ -9,6 +9,11 @@ public class IngredientLabel : MonoBehaviour
     public float fontSize = 3f;
     public Color color = Color.white;
 
+    TextMeshPro tmp;
+    SpriteRenderer bottle;
+    string baseName;
+    bool showStock;
+
     void Start()
     {
         if (string.IsNullOrEmpty(label)) label = FindName();
@@ -23,7 +28,11 @@ public class IngredientLabel : MonoBehaviour
         float top = transform.position.y;
         SpriteRenderer sr = GetComponent<SpriteRenderer>();
         if (sr != null && sr.sprite != null) top = sr.bounds.max.y;
-        go.transform.position = new Vector3(transform.position.x, top + height, transform.position.z);
+        float lift = 0f;
+        foreach (IngredientLabel o in FindObjectsByType<IngredientLabel>(FindObjectsSortMode.None))
+            if (o != this && Mathf.Abs(o.transform.position.y - transform.position.y) < 0.4f && o.transform.position.x < transform.position.x && transform.position.x - o.transform.position.x < 2.2f)
+                lift = 0.5f - lift;
+        go.transform.position = new Vector3(transform.position.x, top + height + lift, transform.position.z);
 
         TextMeshPro text = go.AddComponent<TextMeshPro>();
         text.text = Regex.Replace(label, "(?<=[a-z])(?=[A-Z])", " ");
@@ -33,6 +42,25 @@ public class IngredientLabel : MonoBehaviour
         text.outlineWidth = 0.25f;
         text.outlineColor = Color.black;
         text.sortingOrder = 30;
+        tmp = text;
+        baseName = text.text;
+        bottle = sr;
+        showStock = GetComponent<IngredientDrag>() != null && Inventory.Instance != null;
+        if (showStock) { Inventory.Instance.Changed += UpdateStock; UpdateStock(); }
+        go.AddComponent<TextPlate>();
+    }
+
+    void OnDestroy()
+    {
+        if (showStock && Inventory.Instance != null) Inventory.Instance.Changed -= UpdateStock;
+    }
+
+    void UpdateStock()
+    {
+        if (tmp == null) return;
+        int n = Inventory.Instance.Count(label);
+        tmp.text = baseName + " x" + n;
+        if (bottle != null) bottle.color = n > 0 ? Color.white : new Color(0.35f, 0.35f, 0.35f, 0.8f);
     }
 
     string FindName()
