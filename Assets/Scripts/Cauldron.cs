@@ -6,6 +6,7 @@ public class Cauldron : MonoBehaviour
     public event Action<bool> Finished;
     public float TimeLeft { get; private set; }
     public int Progress { get { return index; } }
+    public bool IsActive { get { return active; } }
 
     string[] expected;
     int index;
@@ -17,6 +18,12 @@ public class Cauldron : MonoBehaviour
         index = 0;
         TimeLeft = time;
         active = true;
+    }
+
+    // Müşteri sabrı bitince GameManager kazanı durdurur (Finished olayı tetiklenmez).
+    public void Cancel()
+    {
+        active = false;
     }
 
     public void Add(string ingredient)
