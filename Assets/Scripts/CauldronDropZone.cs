@@ -12,7 +12,14 @@ public class CauldronDropZone : MonoBehaviour
 
     public void Drop(string ingredient)
     {
-        if (Inventory.Instance != null && Inventory.Instance.requireCollected && !Inventory.Instance.Take(ingredient)) return;
+        if (!cauldron.IsActive) return; // sipariş yokken malzeme boşa harcanmasın
+        GameManager game = GameManager.Instance;
+        if (Inventory.Instance != null && Inventory.Instance.ConsumesStock && !Inventory.Instance.Take(ingredient))
+        {
+            if (game != null) game.ShowOutOfStock(ingredient);
+            return;
+        }
+        if (game != null) game.ClearOutOfStock();
         cauldron.Add(ingredient);
     }
 }

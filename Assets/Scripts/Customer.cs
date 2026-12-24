@@ -6,7 +6,7 @@ public class Customer
 {
     public readonly int Id;
     public readonly PotionData Order;      // müşterinin istediği iksir
-    public readonly float PatienceTotal;   // toplam sabır süresi (saniye)
+    public float PatienceTotal { get; private set; }   // toplam sabır süresi (saniye)
 
     // Sadece GameManager değiştirir, diğerleri sadece okur.
     public float PatienceLeft;
@@ -23,5 +23,12 @@ public class Customer
         Order = order;
         PatienceTotal = patienceTotal;
         PatienceLeft = patienceTotal;
+    }
+
+    // Sırası gelip tezgaha geçince sabrı yeni süreyle baştan başlar
+    public void RestartPatience(float total)
+    {
+        PatienceTotal = total;
+        PatienceLeft = total;
     }
 }

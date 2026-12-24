@@ -54,6 +54,10 @@ public class RecipePanelPreview : MonoBehaviour
                 recipeText.AppendLine($"{i + 1}. {GetIngredientDisplayName(ingredients[i])}");
         }
 
+        // Uzun tarifler (5-6 malzeme) panele sığsın diye yazı gerekirse küçülür
+        ingredientList.enableAutoSizing = true;
+        ingredientList.fontSizeMin = 12f;
+        ingredientList.fontSizeMax = 22f;
         ingredientList.text = recipeText.ToString().TrimEnd();
     }
     private string GetIngredientDisplayName(string ingredientId)

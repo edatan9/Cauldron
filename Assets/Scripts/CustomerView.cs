@@ -24,6 +24,8 @@ public class CustomerView : MonoBehaviour
     WitchController witch;
     PotionData pending;
     bool revealed;
+    WaitingLine line;
+    SpriteRenderer carried;   // cadının başının üstünde taşıdığı iksir
 
     void Awake()
     {
@@ -38,6 +40,8 @@ public class CustomerView : MonoBehaviour
         gm = GameManager.Instance;
         witch = FindFirstObjectByType<WitchController>();
         if (gm == null) return;
+        line = gameObject.AddComponent<WaitingLine>();
+        line.Init(this, body, home, gm);
         gm.OnPotionStarted += OnOrder;
         gm.OnPotionResult += OnResult;
     }
@@ -51,12 +55,41 @@ public class CustomerView : MonoBehaviour
 
     void Update()
     {
-        if (gm == null || witch == null || !present) return;
+        if (gm == null || witch == null) return;
+        UpdateCarried();
+        if (!present) return;
         if (!revealed && pending != null && !gm.AwaitingOrder) Reveal();
-        if (!gm.AwaitingOrder) return;
+        if (!gm.AwaitingOrder && !gm.PotionReady) return;
         if (Time.timeScale > 0f && Input.GetKeyDown(KeyCode.E) &&
             Vector2.Distance(witch.transform.position, transform.position) < 4f)
-            gm.AcceptOrder();
+        {
+            if (gm.PotionReady) gm.DeliverPotion();
+            else gm.AcceptOrder();
+        }
+    }
+
+    // İksir hazırsa teslim edilene kadar cadının üstünde gösterilir
+    void UpdateCarried()
+    {
+        bool show = gm.PotionReady && gm.CurrentCustomer != null && pending != null && pending.icon != null;
+        if (carried == null)
+        {
+            if (!show) return;
+            GameObject go = new GameObject("CarriedPotion");
+            go.transform.SetParent(witch.transform, false);
+            carried = go.AddComponent<SpriteRenderer>();
+            carried.sortingOrder = 25;
+        }
+        carried.enabled = show;
+        if (!show) return;
+
+        carried.sprite = pending.icon;
+        float size = 0.9f / Mathf.Max(0.01f, pending.icon.bounds.size.y);
+        Vector3 s = witch.transform.lossyScale;
+        carried.transform.localScale = new Vector3(size / s.x, size / s.y, 1f);
+        SpriteRenderer witchBody = witch.GetComponent<SpriteRenderer>();
+        float top = witchBody != null ? witchBody.bounds.max.y : witch.transform.position.y + 1f;
+        carried.transform.position = new Vector3(witch.transform.position.x, top + 0.5f + Mathf.Sin(Time.time * 4f) * 0.08f, 0f);
     }
 
     void BuildBubble()
@@ -92,6 +125,7 @@ public class CustomerView : MonoBehaviour
 
     void OnResult(bool ok)
     {
+        if (!ok && IsWrongPotion()) StartCoroutine(AngryFaceAtDoor(body.sprite));
         if (!present) return;
         if (current != null) StopCoroutine(current);
         current = StartCoroutine(React(ok));
@@ -101,15 +135,27 @@ public class CustomerView : MonoBehaviour
     {
         bubble.SetActive(false);
         present = false;
-        int v = Random.Range(0, variants.Length);
-        if (variants.Length > 1 && v == lastVariant) v = (v + 1) % variants.Length;
-        lastVariant = v;
-        body.sprite = variants[v];
+        Vector3 start = home + Vector3.left * offscreen;
+        Sprite queuedSprite;
+        Vector3 queuedPosition;
+        if (line != null && line.Take(gm.CurrentCustomer, out queuedSprite, out queuedPosition))
+        {
+            // Sırada bekliyordu: aynı görünüşle durduğu yerden tezgaha yürür
+            body.sprite = queuedSprite;
+            lastVariant = System.Array.IndexOf(variants, queuedSprite);
+            start = queuedPosition;
+        }
+        else
+        {
+            int v = Random.Range(0, variants.Length);
+            if (variants.Length > 1 && v == lastVariant) v = (v + 1) % variants.Length;
+            lastVariant = v;
+            body.sprite = variants[v];
+        }
         body.color = Color.white;
         body.flipX = false;
         body.enabled = true;
 
-        Vector3 start = home + Vector3.left * offscreen;
         yield return Walk(start, home);
         present = true;
 
@@ -214,6 +260,59 @@ public class CustomerView : MonoBehaviour
         body.enabled = false;
         body.flipX = false;
         transform.position = home;
+    }
+
+    // Süre veya sabır bitmesi değil, kazana yanlış malzeme atılması
+    bool IsWrongPotion()
+    {
+        return gm.cauldron.TimeLeft > 0f && gm.CurrentCustomer != null && gm.CurrentCustomer.PatienceLeft > 0f;
+    }
+
+    // Cadı mutfaktayken görsün diye Tezgah kapısının yanında müşterinin kızgın yüzü çıkar
+    IEnumerator AngryFaceAtDoor(Sprite customer)
+    {
+        GameObject door = GameObject.Find("DoorToCounter");
+        if (door == null || customer == null) yield break;
+
+        GameObject sign = new GameObject("AngryFaceSign");
+        Vector3 place = door.transform.position + new Vector3(1.9f, 0.75f, 0f);
+
+        // Müşteri görselinin sadece üst kısmı (yüzü)
+        Rect full = customer.rect;
+        float headHeight = Mathf.Min(16f, full.height);
+        Rect head = new Rect(full.x, full.yMax - headHeight, full.width, headHeight);
+        Sprite face = Sprite.Create(customer.texture, head, new Vector2(0.5f, 0.5f), customer.pixelsPerUnit, 0, SpriteMeshType.FullRect);
+
+        AddSignPart(sign.transform, bubbleSprite, Vector3.zero, 1f, 27);
+        AddSignPart(sign.transform, face, new Vector3(0f, 0.12f, 0f), 1f, 28);
+        Transform mark = AddSignPart(sign.transform, angrySprite, new Vector3(0.5f, 0.6f, 0f), 1.2f, 29);
+
+        const float seconds = 3f;
+        float t = 0f;
+        while (t < seconds)
+        {
+            t += Time.deltaTime;
+            float grow = Mathf.Clamp01(t / 0.2f) * Mathf.Clamp01((seconds - t) / 0.2f);
+            sign.transform.localScale = Vector3.one * Mathf.Max(0.01f, grow);
+            float shake = t < 1f ? Mathf.Sin(t * 50f) * 0.06f : 0f;
+            sign.transform.position = place + Vector3.right * shake;
+            mark.localScale = Vector3.one * (1.2f + Mathf.PingPong(t * 1.5f, 0.3f));
+            yield return null;
+        }
+        Destroy(sign);
+        Destroy(face);
+    }
+
+    Transform AddSignPart(Transform parent, Sprite sprite, Vector3 offset, float scale, int order)
+    {
+        GameObject go = new GameObject("Part");
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = offset;
+        go.transform.localScale = Vector3.one * scale;
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        sr.sortingOrder = order;
+        return go.transform;
     }
 
     IEnumerator Heart(int i)

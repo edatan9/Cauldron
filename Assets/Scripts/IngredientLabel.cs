@@ -30,7 +30,7 @@ public class IngredientLabel : MonoBehaviour
         if (sr != null && sr.sprite != null) top = sr.bounds.max.y;
         float lift = 0f;
         foreach (IngredientLabel o in FindObjectsByType<IngredientLabel>(FindObjectsSortMode.None))
-            if (o != this && Mathf.Abs(o.transform.position.y - transform.position.y) < 0.4f && o.transform.position.x < transform.position.x && transform.position.x - o.transform.position.x < 2.2f)
+            if (o != this && Mathf.Abs(o.transform.position.y - transform.position.y) < 0.4f && o.transform.position.x < transform.position.x && transform.position.x - o.transform.position.x < 16f)
                 lift = 0.5f - lift;
         go.transform.position = new Vector3(transform.position.x, top + height + lift, transform.position.z);
 

@@ -7,7 +7,15 @@ public class RoomDoor : MonoBehaviour
     public Vector3 cameraPosition;
     public Rect newArea;
 
-    static float lastUse;
+    static float lastUse = float.NegativeInfinity;
+
+    // Unity'de "Domain Reload" kapalı: static değer önceki Play'den kalır ve kapıları kilitler.
+    // Bu yüzden her Play başlangıcında sıfırlanır.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetLastUse()
+    {
+        lastUse = float.NegativeInfinity;
+    }
 
     void Awake()
     {

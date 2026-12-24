@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4543abd83ed424d0597ce872160c9493, type: 3}
+  m_Name: DragonPotion
+  m_EditorClassIdentifier: Assembly-CSharp::PotionData
+  potionName: Dragon Potion
+  icon: {fileID: 21300000, guid: 00a12d27585b0eb4ea1b0c0b4c0354fb, type: 3}
+  recipe:
+  - CrystalRoot
+  - Mushroom
+  - Frog
+  - CrystalRoot
+  baseBrewTime: 40
+  unlockLevel: 4
+  sellPrice: 32

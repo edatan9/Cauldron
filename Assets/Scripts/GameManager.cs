@@ -21,12 +21,13 @@ public class GameManager : MonoBehaviour
     public event Action<Customer> OnCustomerArrived;         // yeni müşteri geldi
     public event Action<Customer> OnPatienceChanged;         // her karede, sabır çubuğu için
     public event Action<Customer, bool> OnCustomerLeft;      // true: memnun gitti, false: kızgın gitti
+    public event Action<Customer> OnWaitingCustomerLeft;     // sırada bekleyen müşterinin sabrı bitti, kızıp gitti
     public event Action<int> OnGameOver;                     // son puanı gönderir
     public event Action<int, int, bool> OnDayEnded;          // gün, ödenen borç, ödeme başarılı mı
 
     // ---------- Durum bilgisi (sadece okunur) ----------
     public bool AwaitingOrder { get; private set; }          // müşteri siparişin alınmasını bekliyor (CustomerView kullanır)
-    public bool PotionReady { get; private set; }            // iksir hazır, teslim bekliyor (requireDelivery açıksa)
+    public bool PotionReady { get; private set; }            // iksir hazır, teslim bekliyor (deliverToCustomer açıksa)
     public Customer CurrentCustomer { get; private set; }
     public int Money { get; private set; }
     public int TotalEarned { get; private set; }             // oyun sonu ekranı için
@@ -57,6 +58,7 @@ public class GameManager : MonoBehaviour
     public float minRecipeShowTime = 1.5f;
     public float brewTimeDecreasePerLevel = 0.08f;
     public float minBrewTimeMultiplier = 0.35f;
+    [Min(1)] public int timedFromLevel = 3;   // iksir yapma süresi bu seviyeden itibaren işler
     public int potionsPerLevel = 3;
     public int startLives = 3;
 
@@ -66,6 +68,13 @@ public class GameManager : MonoBehaviour
     public float minPatience = 25f;
     public float betweenCustomersSeconds = 2.5f;
     public bool showPatienceInTimer = true;   // Ceyda sabır çubuğunu yapınca kapatılabilir
+
+    [Header("Müşteri sırası")]
+    [Min(1)] public int queueStartLevel = 3;      // bu seviyede sıra 1 kişiyle başlar
+    [Min(1)] public int fullQueueLevel = 4;       // bu seviyeden itibaren maxWaiting kadar kişi bekler
+    [Min(0)] public int maxWaiting = 2;           // tezgahtaki hariç en fazla kaç kişi bekler
+    public float queueArrivalSeconds = 8f;        // sırada yer varsa kaç saniyede bir yeni müşteri gelir
+    public float queuePatienceMultiplier = 1.5f;  // sırada bekleme süresi = normal sabır x bu sayı
 
     [Header("Borç (oyunun hedefi)")]
     public int totalDays = 7;               // bu kadar gün dayanırsan kazanırsın
@@ -77,7 +86,7 @@ public class GameManager : MonoBehaviour
     public bool hideCanvasHud = true;   // sahnedeki eski TMP yazıları gizler (Ceyda'nın HUD'u ile üst üste biniyor)
 
     [Header("Teslim")]
-    public bool requireDelivery = false;      // true: iksir yapılınca müşteriye ayrıca teslim edilmeli (Eda)
+    public bool deliverToCustomer = true;       // true: iksir yapılınca müşteriye ayrıca teslim edilmeli (Eda)
 
     [Header("Bitki büyümesi (seviyeyle kısalır)")]
     public float growDecreasePerLevel = 0.08f;
@@ -97,6 +106,8 @@ public class GameManager : MonoBehaviour
 
     int level = 1;
     private readonly List<PotionData> recentPotions = new List<PotionData>();
+    private readonly List<Customer> waitingCustomers = new List<Customer>();
+    float nextArrival;
     int madeInLevel;
     int lives;
     int score;
@@ -107,6 +118,7 @@ public class GameManager : MonoBehaviour
     bool potionDelivered;
     Action<bool> activeHandler;
 
+    public IReadOnlyList<Customer> WaitingCustomers { get { return waitingCustomers; } }
     public int Level { get { return level; } }
     public int Lives { get { return lives; } }
     public int Score { get { return score; } }
@@ -142,6 +154,8 @@ public class GameManager : MonoBehaviour
     void StartGame()
     {
         recentPotions.Clear();
+        waitingCustomers.Clear();
+        nextArrival = queueArrivalSeconds;
         level = 1;
         madeInLevel = 0;
         lives = startLives;
@@ -169,13 +183,8 @@ public class GameManager : MonoBehaviour
     // Game over ekranındaki "Tekrar Oyna" butonu bunu çağırabilir
     public void RestartGame()
     {
-        StopAllCoroutines();
-        if (activeHandler != null)
-        {
-            cauldron.Finished -= activeHandler;
-            activeHandler = null;
-        }
-        cauldron.Cancel();
+        StopCurrentOrder();
+        if (Inventory.Instance != null) Inventory.Instance.ResetStock();
         StartGame();
     }
 
@@ -189,10 +198,24 @@ public class GameManager : MonoBehaviour
         AwaitingOrder = false;
     }
 
-    // requireDelivery açıkken, cadı iksiri müşteriye verince çağrılır
+    // deliverToCustomer açıkken, cadı iksiri müşteriye verince çağrılır
     public void DeliverPotion()
     {
         if (PotionReady) potionDelivered = true;
+    }
+
+    // Stokta olmayan malzeme kazana bırakılınca alttaki yazıda uyarır (CauldronDropZone çağırır)
+    public void ShowOutOfStock(string ingredientId)
+    {
+        if (CurrentCustomer == null) return;
+        string displayName = System.Text.RegularExpressions.Regex.Replace(ingredientId, "(?<=[a-z])(?=[A-Z])", " ");
+        SetText(statusText, displayName + " bitti, bahçeden topla!  |  " + CurrentCustomer.Order.potionName + " yap!");
+    }
+
+    // Malzeme kazana girince uyarı kalkar
+    public void ClearOutOfStock()
+    {
+        if (CurrentCustomer != null) SetText(statusText, CurrentCustomer.Order.potionName + " yap!");
     }
 
     // ---------- Ceyda'nın (dükkân) kullandığı metotlar ----------
@@ -242,46 +265,35 @@ public class GameManager : MonoBehaviour
         AddMoney(50);
     }
 
-    // ---------- İksir seçimi (aynı iksir arka arkaya gelmesin) ----------
+    // ---------- İksir seçimi (kolaylar geride kalır, son siparişler tekrar gelmez) ----------
+
+    // Seviye 2'den itibaren seviye 1 iksirleri gelmez; sonra bu seviyenin ve bir öncekinin iksirleri gelir
+    private List<PotionData> EligiblePotions()
+    {
+        int lowest = level >= 2 ? Mathf.Max(2, level - 1) : 1;
+        var current = new List<PotionData>();
+        var unlocked = new List<PotionData>();
+        foreach (PotionData candidate in potions)
+        {
+            if (candidate == null || candidate.unlockLevel > level) continue;
+            unlocked.Add(candidate);
+            if (candidate.unlockLevel >= lowest) current.Add(candidate);
+        }
+        return current.Count > 0 ? current : unlocked;
+    }
 
     private PotionData ChooseNextPotion(List<PotionData> eligiblePotions)
     {
-        var avoidsThreeInARow = new List<PotionData>();
-        var avoidsThreeInFive = new List<PotionData>();
-        int historyCount = recentPotions.Count;
-
-        foreach (PotionData candidate in eligiblePotions)
-        {
-            bool wouldBeThirdInARow = historyCount >= 2 &&
-                recentPotions[historyCount - 1] == candidate &&
-                recentPotions[historyCount - 2] == candidate;
-
-            if (wouldBeThirdInARow)
-                continue;
-
-            avoidsThreeInARow.Add(candidate);
-
-            int recentCount = 0;
-            foreach (PotionData previous in recentPotions)
-            {
-                if (previous == candidate)
-                    recentCount++;
-            }
-
-            if (recentCount < 2)
-                avoidsThreeInFive.Add(candidate);
-        }
-
-        List<PotionData> choices = avoidsThreeInFive;
-        if (choices.Count == 0)
-            choices = avoidsThreeInARow;
-        if (choices.Count == 0)
-            choices = eligiblePotions;
+        // Son siparişlerden kaçı tekrar gelmesin (en fazla 3; geriye en az 1 seçenek kalmalı)
+        int avoid = Mathf.Min(Mathf.Clamp(eligiblePotions.Count - 2, 1, 3), eligiblePotions.Count - 1);
+        int from = Mathf.Max(0, recentPotions.Count - avoid);
+        List<PotionData> recent = recentPotions.GetRange(from, recentPotions.Count - from);
+        List<PotionData> choices = eligiblePotions.FindAll(p => !recent.Contains(p));
 
         PotionData selected = choices[UnityEngine.Random.Range(0, choices.Count)];
 
         recentPotions.Add(selected);
-        if (recentPotions.Count > 4)
+        if (recentPotions.Count > 3)
             recentPotions.RemoveAt(0);
 
         return selected;
@@ -293,6 +305,9 @@ public class GameManager : MonoBehaviour
     {
         return Mathf.Max(minRecipeShowTime, baseRecipeShowTime - (level - 1) * recipeShowDecreasePerLevel);
     }
+
+    // Bu seviyede iksir yapma süresi işliyor mu?
+    public bool IsTimed { get { return level >= timedFromLevel; } }
 
     float BrewTime(PotionData potion)
     {
@@ -359,6 +374,82 @@ public class GameManager : MonoBehaviour
         return c.PatienceLeft <= 0f;
     }
 
+    // ---------- Müşteri sırası ----------
+
+    // Bu seviyede sırada en fazla kaç kişi bekleyebilir
+    int WaitingLimit()
+    {
+        if (level < queueStartLevel) return 0;
+        return level < fullQueueLevel ? Mathf.Min(1, maxWaiting) : maxWaiting;
+    }
+
+    void Update()
+    {
+        // customerCounter 0 ise oyun henüz başlamamıştır
+        if (isGameOver || customerCounter == 0 || lives <= 0 || HasWon) return;
+
+        for (int i = waitingCustomers.Count - 1; i >= 0; i--)
+        {
+            Customer c = waitingCustomers[i];
+            c.PatienceLeft = Mathf.Max(0f, c.PatienceLeft - Time.deltaTime);
+            if (c.PatienceLeft > 0f) continue;
+
+            // Sırada beklemekten sıkılan müşteri kızıp gider: 1 can gider, combo sıfırlanır
+            waitingCustomers.RemoveAt(i);
+            lives--;
+            combo = 0;
+            SetText(livesText, "Can: " + lives);
+            SetText(comboText, "");
+            if (OnLifeChanged != null) OnLifeChanged(lives);
+            if (OnComboChanged != null) OnComboChanged(combo);
+            if (OnWaitingCustomerLeft != null) OnWaitingCustomerLeft(c);
+
+            if (lives <= 0)
+            {
+                StopCurrentOrder();
+                StartCoroutine(GameOverAfterDelay());
+                return;
+            }
+        }
+
+        if (waitingCustomers.Count >= WaitingLimit())
+        {
+            nextArrival = queueArrivalSeconds;
+            return;
+        }
+
+        nextArrival -= Time.deltaTime;
+        if (nextArrival > 0f) return;
+        nextArrival = queueArrivalSeconds;
+
+        List<PotionData> eligible = EligiblePotions();
+        if (eligible.Count == 0) return;
+        waitingCustomers.Add(new Customer(++customerCounter, ChooseNextPotion(eligible),
+            PatienceTime() * queuePatienceMultiplier));
+    }
+
+    // Süren siparişi yarıda keser (yeniden başlatma veya son canın sırada gitmesi)
+    void StopCurrentOrder()
+    {
+        StopAllCoroutines();
+        if (activeHandler != null)
+        {
+            cauldron.Finished -= activeHandler;
+            activeHandler = null;
+        }
+        cauldron.Cancel();
+        orderOpen = false;
+        PotionReady = false;
+        if (recipePanel != null) recipePanel.SetActive(false);
+    }
+
+    IEnumerator GameOverAfterDelay()
+    {
+        SetText(statusText, "Müşteriler beklemekten bıktı!");
+        yield return new WaitForSeconds(1.5f);
+        EndGame();
+    }
+
     // ---------- Ana oyun döngüsü ----------
 
     IEnumerator Run()
@@ -367,23 +458,28 @@ public class GameManager : MonoBehaviour
         {
             RefreshUI();
 
-            // 1) Seviyeye açık iksirlerden yeni müşterinin siparişini seç
-            var eligiblePotions = new List<PotionData>();
-            foreach (PotionData candidate in potions)
+            // 1) Sırada bekleyen varsa o gelir; yoksa seviyeye açık iksirlerden yeni sipariş seçilir
+            Customer customer;
+            if (waitingCustomers.Count > 0)
             {
-                if (candidate != null && candidate.unlockLevel <= level)
-                    eligiblePotions.Add(candidate);
+                customer = waitingCustomers[0];
+                waitingCustomers.RemoveAt(0);
+                customer.RestartPatience(PatienceTime());
             }
-
-            if (eligiblePotions.Count == 0)
+            else
             {
-                Debug.LogError("No potions available at level " + level + ".", this);
-                SetText(statusText, "No recipes available at this level.");
-                yield break;
-            }
+                List<PotionData> eligiblePotions = EligiblePotions();
 
-            PotionData potion = ChooseNextPotion(eligiblePotions);
-            Customer customer = new Customer(++customerCounter, potion, PatienceTime());
+                if (eligiblePotions.Count == 0)
+                {
+                    Debug.LogError("No potions available at level " + level + ".", this);
+                    SetText(statusText, "No recipes available at this level.");
+                    yield break;
+                }
+
+                customer = new Customer(++customerCounter, ChooseNextPotion(eligiblePotions), PatienceTime());
+            }
+            PotionData potion = customer.Order;
             CurrentCustomer = customer;
             Outcome outcome = Outcome.Success;
 
@@ -441,7 +537,7 @@ public class GameManager : MonoBehaviour
                 bool? brewResult = null;
                 activeHandler = r => brewResult = r;
                 cauldron.Finished += activeHandler;
-                cauldron.Begin(potion, BrewTime(potion));
+                cauldron.Begin(potion, IsTimed ? BrewTime(potion) : float.PositiveInfinity);
 
                 float shown = 0f;
                 float showTime = RecipeShowTime();
@@ -466,7 +562,8 @@ public class GameManager : MonoBehaviour
                             if (recipePanel != null) recipePanel.SetActive(false);
                         }
                     }
-                    ShowTime(cauldron.TimeLeft, customer);
+                    if (IsTimed) ShowTime(cauldron.TimeLeft, customer);
+                    else ShowPatienceOnly(customer);
                     yield return null;
                 }
 
@@ -483,7 +580,7 @@ public class GameManager : MonoBehaviour
             {
                 if (OnPotionBrewed != null) OnPotionBrewed(potion);
 
-                if (requireDelivery)
+                if (deliverToCustomer)
                 {
                     PotionReady = true;
                     potionDelivered = false;
@@ -509,7 +606,7 @@ public class GameManager : MonoBehaviour
             if (success)
             {
                 int multiplier = Mathf.Min(1 + combo, maxComboMultiplier);
-                float timeLeft = cauldron.TimeLeft;
+                float timeLeft = IsTimed ? cauldron.TimeLeft : 0f;   // süresiz seviyelerde süre bonusu yok
 
                 int points = Mathf.RoundToInt((basePoints + timeLeft * timeBonusPerSecond) * multiplier);
 
@@ -576,6 +673,11 @@ public class GameManager : MonoBehaviour
         }
 
         // 7) Game over
+        EndGame();
+    }
+
+    void EndGame()
+    {
         isGameOver = true;
         if (HasWon) SetText(statusText, "Borcu ödedin, dükkânı kurtardın! Puan " + score);
         else if (LostToDebt) SetText(statusText, "Borcu ödeyemedin, dükkân elden gitti! Puan " + score);
