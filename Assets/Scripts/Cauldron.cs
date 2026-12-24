@@ -40,6 +40,8 @@ public class Cauldron : MonoBehaviour
         }
     }
 
+    // [Ders 7] Kalan süreyi her karede Time.deltaTime kadar azaltır.
+    // [Lecture 7] Takes Time.deltaTime off the time left in every frame.
     void Update()
     {
         if (!active) return;

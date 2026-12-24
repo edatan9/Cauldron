@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 
+// AI: Claude wrote this whole file. It writes the name and stock count above each bottle.
 public class IngredientLabel : MonoBehaviour
 {
     public string label;

@@ -49,6 +49,8 @@ public class PlayerInterface : MonoBehaviour
 
     void Update()
     {
+        // [Ders 5] Esc tuşu oyunu duraklatır ya da devam ettirir.
+        // [Lecture 5] The Esc key pauses the game or continues it.
         if (!Input.GetKeyDown(KeyCode.Escape)) return;
         if (screen == ScreenState.Playing) SetScreen(ScreenState.Paused);
         else if (screen == ScreenState.Paused) SetScreen(ScreenState.Playing);
@@ -86,6 +88,8 @@ public class PlayerInterface : MonoBehaviour
     {
         startPlaying = playImmediately;
         Time.timeScale = 1f;
+        // [Ders 7] Aynı sahneyi yeniden yükleyerek oyunu baştan başlatır.
+        // [Lecture 7] Loads the same scene again to restart the game.
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 

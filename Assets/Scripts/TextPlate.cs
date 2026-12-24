@@ -2,6 +2,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
+// AI: Claude wrote this whole file. It puts a dark plate behind the text.
 [RequireComponent(typeof(TextMeshPro))]
 public class TextPlate : MonoBehaviour
 {

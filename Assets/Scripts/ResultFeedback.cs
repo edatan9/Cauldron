@@ -68,6 +68,8 @@ public class ResultFeedback : MonoBehaviour
         {
             t += Time.deltaTime;
             float k = Mathf.Clamp01(t / duration);
+            // [Ders 6] localScale ile nesneyi kısa süre büyütüp eski boyuna döndürür.
+            // [Lecture 6] Uses localScale to make the object bigger for a moment, then returns it to its normal size.
             transform.localScale = baseScale * (1f + (popScale - 1f) * Mathf.Sin(k * Mathf.PI));
             if (target != null) target.color = Color.Lerp(flash, baseColor, k);
             yield return null;

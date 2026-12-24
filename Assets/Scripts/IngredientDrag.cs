@@ -24,6 +24,8 @@ public class IngredientDrag : MonoBehaviour
         sprite = GetComponent<SpriteRenderer>();
         if (sprite != null) baseSortingOrder = sprite.sortingOrder;
 
+        // [Ders 6] Şişeyi fare taşıyor, bu yüzden Rigidbody kinematic: yerçekimi onu düşürmez.
+        // [Lecture 6] The mouse moves the bottle, so the Rigidbody is kinematic and gravity does not pull it down.
         Rigidbody2D body = GetComponent<Rigidbody2D>();
         if (body == null) body = gameObject.AddComponent<Rigidbody2D>();
         body.bodyType = RigidbodyType2D.Kinematic;
@@ -39,6 +41,8 @@ public class IngredientDrag : MonoBehaviour
         return p;
     }
 
+    // [Ders 5] Şişeye tıklanınca Unity bunu kendisi çağırır.
+    // [Lecture 5] Unity calls this when the player clicks on the bottle.
     void OnMouseDown()
     {
         if (returning) return;
@@ -74,6 +78,8 @@ public class IngredientDrag : MonoBehaviour
         returning = false;
     }
 
+    // [Ders 7] Şişe kazanın alanına girince kazanı hatırlar, çıkınca unutur.
+    // [Lecture 7] The bottle remembers the cauldron when it enters the area and forgets it when it leaves.
     void OnTriggerEnter2D(Collider2D other)
     {
         CauldronDropZone found = other.GetComponent<CauldronDropZone>();

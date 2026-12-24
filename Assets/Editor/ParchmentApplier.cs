@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
+// AI: Claude wrote this whole file. It is an editor tool that we used to build the scene.
 public static class ParchmentApplier
 {
     const string Path = "Assets/Sprites/Scene/Parchment.png";

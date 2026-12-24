@@ -30,6 +30,7 @@ public class RecipePanelPreview : MonoBehaviour
         gameObject.SetActive(false);
     }
 
+    // AI (partly): the text size settings for long recipes.
     public void SetPotion(PotionData potion)
     {
         if (potionTitle != null)

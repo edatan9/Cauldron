@@ -27,6 +27,8 @@ public class CustomerView : MonoBehaviour
     WaitingLine line;
     SpriteRenderer carried;   // cadının başının üstünde taşıdığı iksir
 
+    // [Ders 5] SpriteRenderer'ı ve müşterinin tezgahtaki yerini baştan saklar.
+    // [Lecture 5] Saves the SpriteRenderer and the customer's place at the counter.
     void Awake()
     {
         body = GetComponent<SpriteRenderer>();
@@ -35,6 +37,7 @@ public class CustomerView : MonoBehaviour
         BuildBubble();
     }
 
+    // AI: finds the witch, adds the waiting line and starts listening to GameManager events.
     void Start()
     {
         gm = GameManager.Instance;
@@ -46,6 +49,7 @@ public class CustomerView : MonoBehaviour
         gm.OnPotionResult += OnResult;
     }
 
+    // AI: stops listening to the events when this object is destroyed.
     void OnDestroy()
     {
         if (gm == null) return;
@@ -53,6 +57,7 @@ public class CustomerView : MonoBehaviour
         gm.OnPotionResult -= OnResult;
     }
 
+    // AI: checks the order bubble and the E key in every frame.
     void Update()
     {
         if (gm == null || witch == null) return;
@@ -60,6 +65,8 @@ public class CustomerView : MonoBehaviour
         if (!present) return;
         if (!revealed && pending != null && !gm.AwaitingOrder) Reveal();
         if (!gm.AwaitingOrder && !gm.PotionReady) return;
+        // [Ders 5] E tuşu, [Ders 7] iki nokta arası uzaklık: cadı yeterince yakınsa sipariş alınır ya da iksir verilir.
+        // [Lecture 5] E key, [Lecture 7] distance between two points: if the witch is close enough, she takes the order or gives the potion.
         if (Time.timeScale > 0f && Input.GetKeyDown(KeyCode.E) &&
             Vector2.Distance(witch.transform.position, transform.position) < 4f)
         {
@@ -69,6 +76,7 @@ public class CustomerView : MonoBehaviour
     }
 
     // İksir hazırsa teslim edilene kadar cadının üstünde gösterilir
+    // AI: shows the finished potion above the witch until she delivers it.
     void UpdateCarried()
     {
         bool show = gm.PotionReady && gm.CurrentCustomer != null && pending != null && pending.icon != null;
@@ -92,6 +100,7 @@ public class CustomerView : MonoBehaviour
         carried.transform.position = new Vector3(witch.transform.position.x, top + 0.5f + Mathf.Sin(Time.time * 4f) * 0.08f, 0f);
     }
 
+    // AI: builds the order bubble in code, with an icon and a name.
     void BuildBubble()
     {
         bubble = new GameObject("OrderBubble");
@@ -117,12 +126,14 @@ public class CustomerView : MonoBehaviour
         bubble.SetActive(false);
     }
 
+    // AI: runs when a new order starts and brings the customer in.
     void OnOrder(PotionData potion)
     {
         if (current != null) StopCoroutine(current);
         current = StartCoroutine(Arrive(potion));
     }
 
+    // AI: runs when the potion is finished and starts the happy or angry reaction.
     void OnResult(bool ok)
     {
         if (!ok && IsWrongPotion()) StartCoroutine(AngryFaceAtDoor(body.sprite));
@@ -131,6 +142,7 @@ public class CustomerView : MonoBehaviour
         current = StartCoroutine(React(ok));
     }
 
+    // AI: coroutine. The customer walks to the counter and the bubble opens.
     IEnumerator Arrive(PotionData potion)
     {
         bubble.SetActive(false);
@@ -167,6 +179,7 @@ public class CustomerView : MonoBehaviour
         yield return Pop(bubble.transform, 0.3f);
     }
 
+    // AI: shows which potion the customer wants after the witch takes the order.
     void Reveal()
     {
         revealed = true;
@@ -181,6 +194,7 @@ public class CustomerView : MonoBehaviour
         StartCoroutine(Pop(bubble.transform, 0.25f));
     }
 
+    // AI: puts the bubble next to the customer and keeps its size the same for every sprite.
     void PlaceBubble()
     {
         float top = body.bounds.max.y - transform.position.y;
@@ -191,6 +205,7 @@ public class CustomerView : MonoBehaviour
         nameText.transform.localPosition = new Vector3(0f, 0.95f, 0f);
     }
 
+    // AI: coroutine. Moves the customer a little in each frame, with small steps up and down.
     IEnumerator Walk(Vector3 from, Vector3 to)
     {
         float t = 0f;
@@ -198,6 +213,8 @@ public class CustomerView : MonoBehaviour
         {
             t += Time.deltaTime;
             float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / walkSeconds));
+            // [Ders 7] Lerp iki nokta arasında k oranındaki yeri verir. k 0'dan 1'e giderken müşteri yürür.
+            // [Lecture 7] Lerp gives a point between two positions. The customer walks as k goes from 0 to 1.
             Vector3 p = Vector3.Lerp(from, to, k);
             p.y += Mathf.Abs(Mathf.Sin(t * 9f)) * 0.18f;
             transform.position = p;
@@ -206,6 +223,7 @@ public class CustomerView : MonoBehaviour
         transform.position = to;
     }
 
+    // AI: coroutine. Opens the bubble with a small bounce.
     IEnumerator Pop(Transform tr, float seconds)
     {
         bubble.SetActive(true);
@@ -223,6 +241,7 @@ public class CustomerView : MonoBehaviour
         tr.localScale = full;
     }
 
+    // AI: coroutine. The customer jumps when happy or shakes when angry, then leaves.
     IEnumerator React(bool ok)
     {
         bubble.SetActive(false);
@@ -263,14 +282,18 @@ public class CustomerView : MonoBehaviour
     }
 
     // Süre veya sabır bitmesi değil, kazana yanlış malzeme atılması
+    // AI: true if there was still time and patience left, so the problem was a wrong ingredient.
     bool IsWrongPotion()
     {
         return gm.cauldron.TimeLeft > 0f && gm.CurrentCustomer != null && gm.CurrentCustomer.PatienceLeft > 0f;
     }
 
     // Cadı mutfaktayken görsün diye Tezgah kapısının yanında müşterinin kızgın yüzü çıkar
+    // AI: coroutine. Cuts the customer's face from the sprite and shows it next to the counter door.
     IEnumerator AngryFaceAtDoor(Sprite customer)
     {
+        // [Ders 5] Sahnede bu isimde tek kapı var, o yüzden isimle bulabiliyoruz.
+        // [Lecture 5] Only one door in the scene has this name, so we can find it by name.
         GameObject door = GameObject.Find("DoorToCounter");
         if (door == null || customer == null) yield break;
 
@@ -303,6 +326,7 @@ public class CustomerView : MonoBehaviour
         Destroy(face);
     }
 
+    // AI: creates one part of the angry sign.
     Transform AddSignPart(Transform parent, Sprite sprite, Vector3 offset, float scale, int order)
     {
         GameObject go = new GameObject("Part");
@@ -315,6 +339,7 @@ public class CustomerView : MonoBehaviour
         return go.transform;
     }
 
+    // AI: coroutine. One heart goes up and fades out.
     IEnumerator Heart(int i)
     {
         yield return new WaitForSeconds(i * 0.08f);
@@ -336,6 +361,7 @@ public class CustomerView : MonoBehaviour
         Destroy(go);
     }
 
+    // AI: coroutine. Shows the angry mark above the customer for a short time.
     IEnumerator AngryMark()
     {
         GameObject go = new GameObject("Angry");

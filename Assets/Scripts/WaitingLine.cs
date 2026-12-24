@@ -28,6 +28,7 @@ public class WaitingLine : MonoBehaviour
     float noticeUntil;
     GUIStyle style;
 
+    // AI: gets the references it needs from CustomerView.
     public void Init(CustomerView owner, SpriteRenderer body, Vector3 homePosition, GameManager manager)
     {
         view = owner;
@@ -43,12 +44,14 @@ public class WaitingLine : MonoBehaviour
         gm.OnWaitingCustomerLeft += OnLeft;
     }
 
+    // AI: stops listening to the event when this object is destroyed.
     void OnDestroy()
     {
         if (gm != null) gm.OnWaitingCustomerLeft -= OnLeft;
     }
 
     // Sırası gelen müşteri tezgaha geçerken CustomerView görünüşünü ve yerini buradan devralır
+    // AI: gives the first customer in line to CustomerView, with the same sprite and position.
     public bool Take(Customer customer, out Sprite sprite, out Vector3 position)
     {
         Visual v = visuals.Find(x => x.customer == customer);
@@ -59,6 +62,7 @@ public class WaitingLine : MonoBehaviour
         return true;
     }
 
+    // AI: keeps the customers on the screen the same as the list in GameManager and moves them forward.
     void Update()
     {
         if (gm == null) return;
@@ -86,6 +90,7 @@ public class WaitingLine : MonoBehaviour
         }
     }
 
+    // AI: creates the sprite and the patience bar for a new customer.
     Visual Create(Customer customer)
     {
         Visual v = new Visual { customer = customer };
@@ -99,6 +104,7 @@ public class WaitingLine : MonoBehaviour
         return v;
     }
 
+    // AI: makes a new object with a SpriteRenderer.
     SpriteRenderer MakeSprite(string objectName, Sprite sprite, int order)
     {
         GameObject go = new GameObject(objectName);
@@ -111,6 +117,7 @@ public class WaitingLine : MonoBehaviour
     }
 
     // Ekrandaki müşteriler birbirinin aynısı olmasın
+    // AI: picks a sprite that no other customer is using now.
     Sprite PickSprite()
     {
         var free = new List<Sprite>();
@@ -124,6 +131,7 @@ public class WaitingLine : MonoBehaviour
         return free[Random.Range(0, free.Count)];
     }
 
+    // AI: changes the length and color of the patience bar.
     void UpdateBar(Visual v)
     {
         const float width = 1.5f, height = 0.2f;
@@ -138,6 +146,8 @@ public class WaitingLine : MonoBehaviour
             : Color.Lerp(Color.red, Color.yellow, p * 2f);
     }
 
+    // [Ders 7] Sıradan çıkan müşteriyi ve sabır çubuğunu Destroy ile siler.
+    // [Lecture 7] Uses Destroy to remove the customer and the patience bar from the line.
     void Remove(Visual v)
     {
         visuals.Remove(v);
@@ -146,6 +156,7 @@ public class WaitingLine : MonoBehaviour
         Destroy(v.body.gameObject);
     }
 
+    // AI: runs when a customer runs out of patience in the line.
     void OnLeft(Customer customer)
     {
         noticeUntil = Time.time + NoticeSeconds;
@@ -157,6 +168,7 @@ public class WaitingLine : MonoBehaviour
         StartCoroutine(LeaveAngry(v.body));
     }
 
+    // AI: coroutine. The customer shakes, turns around and walks away.
     IEnumerator LeaveAngry(SpriteRenderer body)
     {
         Transform tr = body.transform;
@@ -187,6 +199,7 @@ public class WaitingLine : MonoBehaviour
     }
 
     // Cadı mutfaktayken de sıra takip edilebilsin (para kutusunun altında)
+    // AI: shows the number of waiting customers or a short warning on the screen.
     void OnGUI()
     {
         if (gm == null || gm.IsGameOver || Time.timeScale <= 0f) return;

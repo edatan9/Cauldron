@@ -9,6 +9,7 @@ public class KitchenOnly : MonoBehaviour
     Camera cam;
     CanvasGroup group;
 
+    // AI: saves the kitchen camera's x position at the start.
     void Awake()
     {
         group = GetComponent<CanvasGroup>();
@@ -16,6 +17,8 @@ public class KitchenOnly : MonoBehaviour
         if (cam != null) kitchenX = cam.transform.position.x;
     }
 
+    // [Ders 7] Kameranın x konumuna bakar, mutfaktan uzaklaştıysa paneli gizler.
+    // [Lecture 7] Checks the camera's x position and hides the panel when the camera is far from the kitchen.
     void LateUpdate()
     {
         if (cam == null) { cam = Camera.main; return; }

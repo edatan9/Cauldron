@@ -1,6 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
+// AI: Claude wrote this whole file. It is an editor tool that we used to build the scene.
 public static class PotionIconApplier
 {
     const string Root = "Assets/karsiori/Pixel Potion Pack - Animated/Sprites/";

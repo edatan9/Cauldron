@@ -181,6 +181,7 @@ public class GameManager : MonoBehaviour
     }
 
     // Game over ekranındaki "Tekrar Oyna" butonu bunu çağırabilir
+    // AI (partly): resetting the stock and stopping the order.
     public void RestartGame()
     {
         StopCurrentOrder();
@@ -205,6 +206,7 @@ public class GameManager : MonoBehaviour
     }
 
     // Stokta olmayan malzeme kazana bırakılınca alttaki yazıda uyarır (CauldronDropZone çağırır)
+    // AI: shows a message when the player drops an ingredient that is finished.
     public void ShowOutOfStock(string ingredientId)
     {
         if (CurrentCustomer == null) return;
@@ -213,6 +215,7 @@ public class GameManager : MonoBehaviour
     }
 
     // Malzeme kazana girince uyarı kalkar
+    // AI: removes that message when an ingredient goes in.
     public void ClearOutOfStock()
     {
         if (CurrentCustomer != null) SetText(statusText, CurrentCustomer.Order.potionName + " yap!");
@@ -268,6 +271,7 @@ public class GameManager : MonoBehaviour
     // ---------- İksir seçimi (kolaylar geride kalır, son siparişler tekrar gelmez) ----------
 
     // Seviye 2'den itibaren seviye 1 iksirleri gelmez; sonra bu seviyenin ve bir öncekinin iksirleri gelir
+    // AI: lists the potions that can be ordered at this level.
     private List<PotionData> EligiblePotions()
     {
         int lowest = level >= 2 ? Mathf.Max(2, level - 1) : 1;
@@ -282,6 +286,7 @@ public class GameManager : MonoBehaviour
         return current.Count > 0 ? current : unlocked;
     }
 
+    // AI (partly): not repeating the last potions.
     private PotionData ChooseNextPotion(List<PotionData> eligiblePotions)
     {
         // Son siparişlerden kaçı tekrar gelmesin (en fazla 3; geriye en az 1 seçenek kalmalı)
@@ -367,6 +372,8 @@ public class GameManager : MonoBehaviour
     }
 
     // Sabrı bir kare azaltır; bittiyse true döner
+    // [Ders 7] Müşterinin sabrını Time.deltaTime ile azaltır.
+    // [Lecture 7] Lowers the customer's patience with Time.deltaTime.
     bool TickPatience(Customer c)
     {
         c.PatienceLeft = Mathf.Max(0f, c.PatienceLeft - Time.deltaTime);
@@ -377,12 +384,14 @@ public class GameManager : MonoBehaviour
     // ---------- Müşteri sırası ----------
 
     // Bu seviyede sırada en fazla kaç kişi bekleyebilir
+    // AI: gives the number of customers that can wait at this level.
     int WaitingLimit()
     {
         if (level < queueStartLevel) return 0;
         return level < fullQueueLevel ? Mathf.Min(1, maxWaiting) : maxWaiting;
     }
 
+    // AI: runs the waiting line. New customers come, and we lose a life if one leaves.
     void Update()
     {
         // customerCounter 0 ise oyun henüz başlamamıştır
@@ -429,6 +438,7 @@ public class GameManager : MonoBehaviour
     }
 
     // Süren siparişi yarıda keser (yeniden başlatma veya son canın sırada gitmesi)
+    // AI: stops the current order in the middle.
     void StopCurrentOrder()
     {
         StopAllCoroutines();
@@ -443,6 +453,7 @@ public class GameManager : MonoBehaviour
         if (recipePanel != null) recipePanel.SetActive(false);
     }
 
+    // AI: coroutine. Waits a moment, then ends the game.
     IEnumerator GameOverAfterDelay()
     {
         SetText(statusText, "Müşteriler beklemekten bıktı!");
@@ -452,6 +463,7 @@ public class GameManager : MonoBehaviour
 
     // ---------- Ana oyun döngüsü ----------
 
+    // AI (partly): taking the next customer from the line and starting the timer at level 3.
     IEnumerator Run()
     {
         while (lives > 0 && !HasWon)
@@ -690,6 +702,8 @@ public class GameManager : MonoBehaviour
     GUIStyle moneyStyle;
     GUIStyle dayStyle;
 
+    // [Ders 7] Para ve gün kutusu. Rect sırası: sol, üst, genişlik, yükseklik.
+    // [Lecture 7] Money and day box. The order in Rect is left, top, width, height.
     void DrawMoneyBox()
     {
         if (!drawMoneyBox || isGameOver || Time.timeScale <= 0f) return;

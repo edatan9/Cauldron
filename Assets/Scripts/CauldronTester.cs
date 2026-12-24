@@ -6,6 +6,8 @@ public class CauldronTester : MonoBehaviour
     public PotionData potion;
     public float time = 30f;
 
+    // [Ders 4] Oyun başlayınca bir kez çalışır, sonucu Debug.Log ile Console'a yazar.
+    // [Lecture 4] Runs once when the game starts. Debug.Log prints the result in the Console.
     void Start()
     {
         cauldron.Finished += OnFinished;

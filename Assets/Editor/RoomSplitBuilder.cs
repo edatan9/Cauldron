@@ -4,6 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+// AI: Claude wrote this whole file. It is an editor tool that we used to build the scene.
 public static class RoomSplitBuilder
 {
     const float Gap = 30f;

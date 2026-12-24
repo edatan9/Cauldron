@@ -3,6 +3,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+// AI: Claude wrote this whole file. It is an editor tool that we used to build the scene.
 public static class DoorLabelFixer
 {
     const float DoorScale = 1.7f;

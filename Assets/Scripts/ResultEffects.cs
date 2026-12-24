@@ -14,6 +14,7 @@ public class ResultEffects : MonoBehaviour
     ParticleSystem particles;
     GameManager gm;
 
+    // AI: prepares the two sounds and the particles.
     void Awake()
     {
         source = GetComponent<AudioSource>();
@@ -23,19 +24,24 @@ public class ResultEffects : MonoBehaviour
         particles = MakeParticles();
     }
 
+    // AI: starts listening to the potion result event.
     void Start()
     {
         gm = GameManager.Instance;
         if (gm != null) gm.OnPotionResult += Play;
     }
 
+    // AI: stops listening to the event.
     void OnDestroy()
     {
         if (gm != null) gm.OnPotionResult -= Play;
     }
 
+    // AI: plays the sound and the particles for success or failure.
     void Play(bool success)
     {
+        // [Ders 3] AudioSource sonuç sesini çalar.
+        // [Lecture 3] The AudioSource plays the result sound.
         source.PlayOneShot(success ? successClip : failClip, volume);
 
         ParticleSystem.MainModule main = particles.main;
@@ -43,6 +49,7 @@ public class ResultEffects : MonoBehaviour
         particles.Emit(burstCount);
     }
 
+    // AI: makes the sound from sine waves, so we do not need an audio file.
     AudioClip MakeClip(float[] notes, float noteLength, bool square)
     {
         int rate = 44100;
@@ -64,6 +71,7 @@ public class ResultEffects : MonoBehaviour
         return clip;
     }
 
+    // AI: sets up the particle system in code.
     ParticleSystem MakeParticles()
     {
         GameObject go = new GameObject("ResultParticles");

@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
+// AI: Claude wrote this whole file. It drops the recipe onto the screen with a bounce.
 public class RecipeUnroll : MonoBehaviour
 {
     public float duration = 0.9f;

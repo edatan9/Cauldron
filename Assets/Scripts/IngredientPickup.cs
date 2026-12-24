@@ -13,6 +13,7 @@ public class IngredientPickup : MonoBehaviour
     Collider2D hit;
     bool available = true;
 
+    // AI: gets the components and makes the collider a trigger.
     void Awake()
     {
         sprite = GetComponent<SpriteRenderer>();
@@ -20,6 +21,8 @@ public class IngredientPickup : MonoBehaviour
         hit.isTrigger = true;
     }
 
+    // [Ders 7] Değen nesnede WitchController varsa cadıdır, malzeme envantere eklenir.
+    // [Lecture 7] If the other object has a WitchController, it is the witch. The ingredient goes into the inventory.
     void OnTriggerEnter2D(Collider2D other)
     {
         if (!available) return;
@@ -29,6 +32,7 @@ public class IngredientPickup : MonoBehaviour
         StartCoroutine(Respawn());
     }
 
+    // AI: coroutine. Hides the crate, then brings it back later if it is not a one-time crate.
     IEnumerator Respawn()
     {
         available = false;
